@@ -13,7 +13,7 @@ fn symbol(s: const u8[:], r: Bits&, t: const Code&) -> i64 {
     if t.single >= 0 { return t.single; }
     var first = 0; var offset = 0; var code = 0;
     for length in 1..16 {
-        code = 2 * code + read(s, r, 1); let n = t.counts[length];
+        code = 2 * code + read(s, r, 1); if r.bad { break; } let n = t.counts[length];
         if code < first + n { return t.items[offset + code - first]; }
         offset += n; first = 2 * (first + n);
     }

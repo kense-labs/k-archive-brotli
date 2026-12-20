@@ -27,5 +27,15 @@ fn main() {
             if status != 0 { assert(data.len == 0 && meta.len == 0); }
         }
     }
+    // Exercise metadata + uncompressed block, block switching, and static dictionary n=23/24 and UTF-8 uppercase.
+    var mu_out = str(""); var mu_m: archive_brotli::Meta[>..] = []; var mu_bit = 0;
+    assert(archive_brotli::decode_body("\x2c\x00\x4d\x08\x00\x08\x68\x69\x03", 16, 8, mu_out, mu_m, mu_bit) == 0 && mu_out[..] == "hi" && mu_m.len == 2);
+    var sw_out = str(""); var sw_m: archive_brotli::Meta[>..] = []; var sw_bit = 0;
+    assert(archive_brotli::decode_body("\x22\x00\x20\xa2\x00\x00\x00\x11\x14\x10\x04\x00", 16, 8, sw_out, sw_m, sw_bit) == 0 && sw_out[..] == "AA");
+    var dict_out = str("");
+    assert(archive_brotli::dictionary(0, 23, 64, dict_out) && dict_out.len == 23);
+    assert(archive_brotli::dictionary(0, 24, 64, dict_out) && dict_out.len == 47);
+    assert(archive_brotli::dictionary(45995, 4, 64, dict_out));
+    assert(archive_brotli::dictionary(45583, 4, 64, dict_out));
     print("E2E OK");
 }

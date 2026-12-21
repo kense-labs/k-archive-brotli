@@ -4,7 +4,7 @@ import .internal.tables;
 import .internal.prefix;
 struct Meta { start_bit: i64, stop_bit: i64, first: i64, after: i64, kind: i64, window: i64 }
 struct History { dist: i64[4] = [4, 11, 15, 16] }
-fn brotli_diagnostic(rc: i64) -> const u8[:] { if rc == 0 { return "ok"; } if rc == 1 { return "invalid header or padding"; } if rc == 2 { return "output limit"; } if rc == 3 { return "invalid prefix code or context map"; } if rc == 4 { return "invalid command"; } if rc == 5 { return "invalid dictionary reference"; } if rc == 6 { return "truncated stream"; } if rc == 7 { return "trailing data"; } if rc == 8 { return "meta-block limit"; } return "unsafe path"; }
+inline fn brotli_diagnostic(rc: i64) -> const u8[:] { if rc == 0 { return "ok"; } if rc == 1 { return "invalid header or padding"; } if rc == 2 { return "output limit"; } if rc == 3 { return "invalid prefix code or context map"; } if rc == 4 { return "invalid command"; } if rc == 5 { return "invalid dictionary reference"; } if rc == 6 { return "truncated stream"; } if rc == 7 { return "trailing data"; } if rc == 8 { return "meta-block limit"; } return "unsafe path"; }
 fn window_bits(s: const u8[:], r: prefix::Bits&) -> i64 {
     if prefix::read(s, r, 1) == 0 { return 16; } let n = prefix::read(s, r, 3); if n != 0 { return 17 + n; }
     let m = prefix::read(s, r, 3); if m == 1 { return 0; } return if m == 0 { 17 } else { 8 + m };

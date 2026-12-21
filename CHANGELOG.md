@@ -2,6 +2,15 @@
 
 All notable changes to `k-archive-brotli` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.3.0] - 2026-12-22
+
+### Added
+- `decompress(src, max_out)` convenience helper for one-shot Brotli decoding with default options.
+- `compress_uncompressed(data)` to encode arbitrary payloads as valid RFC 7932 uncompressed Brotli streams.
+
+### Performance
+- Replaced `split()` allocation in `decode_named()` path validation with a single-pass zero-allocation loop.
+
 ## [0.2.2] - 2026-12-21
 
 ### Performance & Verification

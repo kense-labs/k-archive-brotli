@@ -4,6 +4,9 @@
 
 ```text
 decode_body(input, options) -> Result
+decompress(input, max_out) -> Result
+compress_uncompressed(data) -> Result
+decode_named(name, input, options) -> Result
 brotli_diagnostic(error) -> Diagnostic
 ```
 

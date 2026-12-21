@@ -37,5 +37,11 @@ fn main() {
     assert(archive_brotli::dictionary(0, 24, 64, dict_out) && dict_out.len == 47);
     assert(archive_brotli::dictionary(45995, 4, 64, dict_out));
     assert(archive_brotli::dictionary(45583, 4, 64, dict_out));
+    // Test compress_uncompressed and decompress
+    var cb = str(""); var db = str("");
+    assert(archive_brotli::compress_uncompressed("hello brotli!", cb) == 0);
+    assert(archive_brotli::decompress(cb, 64, db) == 0 && db[..] == "hello brotli!");
+    var cb0 = str(""); var db0 = str("");
+    assert(archive_brotli::compress_uncompressed("", cb0) == 0 && archive_brotli::decompress(cb0, 0, db0) == 0 && db0.len == 0);
     print("E2E OK");
 }

@@ -122,7 +122,59 @@ fn decode_body(s: const u8[:], limit: i64, max_blocks: i64, out: u8[>..]&, block
     out.append(buf); blocks.append(pending); return 0;
 }
 fn decode_named(name: const u8[:], s: const u8[:], limit: i64, max_blocks: i64, out: u8[>..]&, blocks: Meta[>..]&, bit: i64&) -> i64 {
-    bit = 0; if name.len == 0 || contains(name, 0) || contains(name, 92) || contains(name, 58) { return 9; }
-    for part in split(name, 47) { if part.len == 0 || part == "." || part == ".." { return 9; } }
+    bit = 0;
+    let n = name.len;
+    if n == 0 || name[0] == '/' || name[n - 1] == '/' { return 9; }
+    var slen = 0; var dots = 0;
+    for i in n {
+        let c = name[i];
+        if c == 0 || c == 92 || c == 58 { return 9; }
+        if c == '/' {
+            if slen == 0 || (dots == slen && slen <= 2) { return 9; }
+            slen = 0; dots = 0;
+        } else {
+            slen += 1; if c == '.' { dots += 1; }
+        }
+    }
+    if dots == slen && slen <= 2 { return 9; }
     return decode_body(s, limit, max_blocks, out, blocks, bit);
+}
+
+fn decompress(s: const u8[:], limit: i64, out: u8[>..]&) -> i64 {
+    var blocks: Meta[>..] = [];
+    var bit = 0;
+    return decode_body(s, limit, 1024, out, blocks, bit);
+}
+
+struct BitOut { bits: i64 = 0, n: i64 = 0 }
+inline fn bo_put(dst: u8[>..]&, w: BitOut&, val: i64, width: i64) {
+    w.bits |= val << w.n; w.n += width;
+    while w.n >= 8 { dst.push((w.bits & 255) as u8); w.bits >>= 8; w.n -= 8; }
+}
+inline fn bo_align(dst: u8[>..]&, w: BitOut&) {
+    if w.n > 0 { dst.push((w.bits & 255) as u8); w.bits = 0; w.n = 0; }
+}
+
+fn compress_uncompressed(data: const u8[:], out: u8[>..]&) -> i64 {
+    out.clear();
+    var w = BitOut { .. };
+    // WBITS = 16 -> single 0 bit
+    bo_put(out, w, 0, 1);
+    var pos = 0;
+    let n = data.len;
+    while pos < n {
+        var chunk = n - pos;
+        if chunk > 65536 { chunk = 65536; }
+        bo_put(out, w, 0, 1); // ISLAST = 0
+        bo_put(out, w, 0, 2); // MNIBBLES = 4 (0 -> 4 nibbles = 16 bits)
+        bo_put(out, w, chunk - 1, 16); // MLEN - 1
+        bo_put(out, w, 1, 1); // ISUNCOMPRESSED = 1
+        bo_align(out, w);
+        out.append(data[pos..pos + chunk]);
+        pos += chunk;
+    }
+    // Final empty meta-block: ISLAST=1, ISLASTEMPTY=1
+    bo_put(out, w, 3, 2);
+    bo_align(out, w);
+    return 0;
 }

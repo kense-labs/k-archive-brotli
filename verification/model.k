@@ -22,4 +22,8 @@ fn main() {
         for c, j in buf { if c != "abcd"[j % 4] { ok = false; } }
         law(k, valid, rc == 0, ok); k += 1;
     } }
+    var cb = str(""); var db = str("");
+    let c_rc = archive_brotli::compress_uncompressed("hello brotli!", cb);
+    let d_rc = archive_brotli::decompress(cb, 64, db);
+    law(k, true, c_rc == 0 && d_rc == 0, db[..] == "hello brotli!");
 }

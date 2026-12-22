@@ -1,19 +1,19 @@
 # 有限域契约验证
 
-- 实现提交 `67c40bc33b680b486e3997f05833c06035c6cdb9`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
+- 实现提交 `11b4ec54edeeedecbb453d73a3a76269d56d4460`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
 - [端到端程序](../tests/e2e.k) 通过。验证范围为按 https://www.rfc-editor.org/rfc/rfc7932 解码单条 Brotli 字节流，支持静态词典、上下文映射、块切换、元数据和未压缩块。返回位范围、输出位置及窗口，限制累计输出与元块数。具名入口拒绝目录越界。纯内存操作，不支持扩展大窗口和自定义词典。格式没有整体校验和，无法识别所有内容篡改。
-- [独立判据及枚举](model.k) 生成 333 个观察值，期望为真的有 50 个，为假的有 283 个。
+- [独立判据及枚举](model.k) 生成 334 个观察值，期望为真的有 51 个，为假的有 283 个。
 - 输入边界为系统 brotli 生成 24 条 0–23 字节样本，交叉末字节截断、尾随数据、非法窗口和三种输出预算，另测重复内容压缩流全部前缀及三档限额。端到端覆盖 256 KiB 多块、UTF-8 网页、逐位扰动、路径、失败保留与重放。未穷举前缀树及静态变换。
-- 契约文件 SHA-256 为 `6b117f8f46718981643a2ee8b2c62ff633796bfcb40db49e7b6196a27e5f8930`。
+- 契约文件 SHA-256 为 `a5511f5d5a9d14015b23853ac331e562dd8480032cbff7ae0fefa27f1d06a1ea`。
 
 ## 结果
 
 ```text
-states: 665 generated, 333 distinct, 0 left on queue, depth 2
-actions (times enabled): Done=332 Evaluate=332
-VERDICT: PASS
 states: 667 generated, 334 distinct, 0 left on queue, depth 2
 actions (times enabled): Done=333 Evaluate=333
+VERDICT: PASS
+states: 669 generated, 335 distinct, 0 left on queue, depth 2
+actions (times enabled): Done=334 Evaluate=334
 VERDICT: PASS
 ```
 
